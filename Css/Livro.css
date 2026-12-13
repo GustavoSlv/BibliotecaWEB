@@ -60,4 +60,14 @@
         right: 16px;
         max-width: none;
     }
+
+    .acoes-cabecalho {
+    width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .btn-exportar {
+        width: 100%;
+    }
 }

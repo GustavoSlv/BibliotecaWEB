@@ -28,6 +28,16 @@
 
     :is(.btn-alterar, .btn-excluir) { margin-bottom: 5px; }
     .paginacao { gap: 12px; }
+
+    .acoes-cabecalho {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.btn-exportar {
+    width: 100%;
+}
 }
 
 @media (max-width: 480px) {

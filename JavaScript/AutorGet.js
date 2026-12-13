@@ -26,7 +26,7 @@ const textoExclusao = document.getElementById("texto-exclusao");
 const btnCancelarExclusao = document.getElementById("btn-cancelar-exclusao");
 const btnConfirmarExclusao = document.getElementById("btn-confirmar-exclusao");
 const mensagemResultado = document.getElementById("mensagem-resultado");
-
+const btnExportar = document.getElementById("btn-exportar");
 // =============================
 // EXIBIR AUTORES NA TABELA
 // =============================
@@ -420,6 +420,73 @@ async function excluirAutor(id) {
     }
 }
 
+
+async function exportarExcel() {
+
+    mensagemResultado.textContent = "";
+
+    // Não exportar pesquisa por ID
+    if (idPesquisa) {
+        mensagemResultado.textContent =
+            "A exportação por ID não está disponível.";
+        mensagemResultado.className = "mensagem-erro";
+        return;
+    }
+
+    const parametros = new URLSearchParams();
+
+    // Aplicar filtro por nome
+    if (nomePesquisa) {
+        parametros.append("Nome", nomePesquisa);
+    }
+
+    btnExportar.disabled = true;
+    btnExportar.textContent = "Exportando...";
+
+    try {
+
+        const resposta = await fetch(
+            `${apiUrl}/exportar?${parametros}`
+        );
+
+        if (!resposta.ok) {
+            throw new Error("Não foi possível exportar os autores.");
+        }
+
+        // Receber o Excel da API
+        const arquivo = await resposta.blob();
+
+        // Criar URL temporária
+        const urlArquivo = URL.createObjectURL(arquivo);
+
+        // Criar link para download
+        const link = document.createElement("a");
+        link.href = urlArquivo;
+        link.download = "Autores.xlsx";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => {
+            URL.revokeObjectURL(urlArquivo);
+        }, 1000);
+
+    } catch (erro) {
+
+        console.error(erro);
+
+        mensagemResultado.textContent = erro.message;
+        mensagemResultado.className = "mensagem-erro";
+
+    } finally {
+
+        btnExportar.disabled = false;
+        btnExportar.textContent = "Exportar Excel";
+    }
+}
+
+btnExportar.addEventListener("click", exportarExcel);
 // =============================
 // INICIALIZAÇÃO
 // =============================

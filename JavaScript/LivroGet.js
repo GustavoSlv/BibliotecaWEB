@@ -33,7 +33,7 @@ const textoExclusao = document.getElementById("texto-exclusao");
 const btnCancelarExclusao = document.getElementById("btn-cancelar-exclusao");
 const btnConfirmarExclusao = document.getElementById("btn-confirmar-exclusao");
 const mensagemResultado = document.getElementById("mensagem-resultado");
-
+const btnExportar = document.getElementById("btn-exportar");
 // ==================================
 // ATUALIZAR PAGINAÇÃO
 // ==================================
@@ -538,6 +538,82 @@ async function excluirLivro(id) {
     }
 }
 
+
+
+async function exportarExcel() {
+
+    mensagemResultado.textContent = "";
+
+    // A exportação por ID ainda não está disponível no filtro da API
+    if (filtro.tipo === "id" && filtro.valor) {
+        mensagemResultado.textContent =
+            "A exportação por ID ainda não está disponível.";
+        mensagemResultado.className = "mensagem-erro";
+        return;
+    }
+
+    const parametros = new URLSearchParams();
+
+    // Aplicar os filtros da pesquisa atual
+    if (filtro.tipo === "titulo" && filtro.valor) {
+        parametros.append("Titulo", filtro.valor);
+    }
+
+    if (filtro.tipo === "autor" && filtro.valor) {
+        parametros.append("AutorNome", filtro.valor);
+    }
+
+    if (filtro.tipo === "ano" && filtro.valor) {
+        parametros.append("AnoInicial", filtro.valor);
+
+        if (filtro.anoFinal) {
+            parametros.append("AnoFinal", filtro.anoFinal);
+        }
+    }
+
+    btnExportar.disabled = true;
+    btnExportar.textContent = "Exportando...";
+
+    try {
+        const resposta = await fetch(
+            `${apiUrl}/exportar?${parametros}`
+        );
+
+        if (!resposta.ok) {
+            throw new Error("Não foi possível exportar os livros.");
+        }
+
+        // Receber o Excel da API
+        const arquivo = await resposta.blob();
+
+        // Criar URL temporária para download
+        const urlArquivo = URL.createObjectURL(arquivo);
+
+        const link = document.createElement("a");
+        link.href = urlArquivo;
+        link.download = "Livros.xlsx";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => {
+            URL.revokeObjectURL(urlArquivo);
+        }, 1000);
+
+    } catch (erro) {
+        console.error(erro);
+
+        mensagemResultado.textContent = erro.message;
+        mensagemResultado.className = "mensagem-erro";
+
+    } finally {
+        btnExportar.disabled = false;
+        btnExportar.textContent = "Exportar Excel";
+    }
+}
+
+btnExportar.addEventListener("click", exportarExcel);
 // ==================================
 // INICIALIZAÇÃO
 // ==================================

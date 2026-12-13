@@ -86,6 +86,27 @@ button:disabled { cursor: not-allowed; }
 
 .btn-cadastrar:hover { background-color: #1d4ed8; }
 
+/* EXPORTAÇÃO PARA EXCEL */
+
+.acoes-cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-exportar {
+    background-color: #15803d;
+    white-space: nowrap;
+}
+
+.btn-exportar:hover:not(:disabled) {
+    background-color: #166534;
+}
+
+.btn-exportar:disabled {
+    opacity: 0.6;
+}
+
 /* PESQUISAS */
 :is(.pesquisa-autores, .pesquisa-livros) {
     display: flex;
